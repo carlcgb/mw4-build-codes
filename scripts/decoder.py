@@ -20,8 +20,16 @@ def valeur(b: int, slot: str) -> int:
     lo, w = CHAMPS[slot]
     return (b >> lo) & ((1 << w) - 1)
 
+def chemin_builds() -> pathlib.Path:
+    """data/ (tes builds, non publié) si présent, sinon le jeu d'exemple fictif du dépôt."""
+    reel = RACINE / "data" / "builds-codmunity-et-verifies.json"
+    if reel.exists():
+        return reel
+    print("[!] data/ absent: jeu d'exemple FICTIF (exemple/builds-exemple.json), pas de vraies armes.", file=sys.stderr)
+    return RACINE / "exemple" / "builds-exemple.json"
+
 def charger() -> dict:
-    return json.loads((RACINE / "data" / "builds-codmunity-et-verifies.json").read_text())
+    return json.loads(chemin_builds().read_text())
 
 def tables(builds: dict) -> dict:
     """{arme: {emplacement: {valeur: nom}}} appris des builds connus."""

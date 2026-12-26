@@ -3,7 +3,8 @@ import json, sys, collections
 sys.path.insert(0, 'scripts')
 from b34 import champs
 F = {'apex':(0,3),'canon':(3,7),'crosse':(7,11),'chargeur':(11,15),'garde':(15,17),'appui_joue':(17,21),'bouche':(21,27),'poignee':(27,31),'sous_canon':(31,37),'laser':(37,42),'optique':(42,49),'munitions':(55,61)}
-d = json.load(open('data/builds-codmunity-et-verifies.json'))
+from decoder import chemin_builds
+d = json.load(open(chemin_builds()))
 val = lambda b, s: (b >> F[s][0]) & ((1 << (F[s][1]-F[s][0])) - 1)
 tot = collections.Counter()
 for c, v in d.items():

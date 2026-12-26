@@ -1,0 +1,50 @@
+{
+ "X99-111DB-NYTIB-5Q11": {
+  "a": "arme-exemple",
+  "s": {
+   "optique": "Exemple Optique Rouge",
+   "bouche": "Exemple Frein",
+   "chargeur": "Exemple Chargeur 30"
+  }
+ },
+ "X99-111N6-LXSLM-CN11": {
+  "a": "arme-exemple",
+  "s": {
+   "optique": "Exemple Optique x4",
+   "bouche": "Exemple Frein",
+   "chargeur": "Exemple Chargeur 50"
+  }
+ },
+ "X99-111DB-PBV4M-LU11": {
+  "a": "arme-exemple",
+  "s": {
+   "optique": "Exemple Optique Rouge",
+   "bouche": "Exemple Silencieux",
+   "chargeur": "Exemple Chargeur 50",
+   "poignee": "Exemple Poignée Verticale"
+  }
+ },
+ "X99-111N6-MAU7R-QU11": {
+  "a": "arme-exemple",
+  "s": {
+   "optique": "Exemple Optique x4",
+   "bouche": "Exemple Silencieux",
+   "chargeur": "Exemple Chargeur 30",
+   "poignee": "Exemple Poignée Verticale"
+  }
+ },
+ "X99-111DB-NYQDP-EB11": {
+  "a": "arme-exemple",
+  "s": {
+   "optique": "Exemple Optique Rouge",
+   "chargeur": "Exemple Chargeur 50"
+  }
+ },
+ "X99-111N6-LY1G9-RN11": {
+  "a": "arme-exemple",
+  "s": {
+   "optique": "Exemple Optique x4",
+   "bouche": "Exemple Silencieux"
+  }
+ }
+}

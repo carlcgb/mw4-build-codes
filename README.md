@@ -6,10 +6,18 @@ Décodeur des **codes de build d'armurerie de Modern Warfare 4 (Warzone)**, du g
 
 ## Essayer
 
-> Le décodeur a besoin de `data/builds-codmunity-et-verifies.json`, qui n'est pas publié ici (voir « Données et licences »). Crée ce fichier avec tes propres builds, au format `{code: {a: arme, s: {emplacement: accessoire}}}`, puis lance les commandes ci-dessous.
+> Sans `data/` (non publié, voir « Données et licences »), le décodeur utilise un jeu d'**exemple fictif** (`exemple/builds-exemple.json`: une arme inventée, `X99`). Il sert à voir le fonctionnement; pour de vraies armes, crée `data/builds-codmunity-et-verifies.json` avec tes builds, au format `{code: {a: arme, s: {emplacement: accessoire}}}`.
 
 ```bash
 python3 scripts/decoder.py A05-3KBRP-XM6IH-5Y11
+```
+Sans données réelles, essaie un code de l'exemple, y compris un code jamais vu (il est décodé grâce aux autres builds):
+```bash
+python3 scripts/decoder.py X99-111N6-MALCZ-1511
+```
+Le plus simple pour fabriquer un code: `python3 scripts/encoder.py X99 optique=9 bouche=2 chargeur=1`.
+
+Exemple de sortie avec de vraies données:
 ```
 ```json
 { "arme": "m4",
@@ -59,6 +67,8 @@ Plus on ajoute de builds connus, plus la part d'inconnus baisse. **100 % est imp
 | Chemin | Rôle |
 |---|---|
 | `scripts/decoder.py` | décode un code (ou régénère les tables) |
+| `scripts/encoder.py` | champs → code (inverse du décodeur) |
+| `exemple/builds-exemple.json` | jeu fictif pour tester sans données |
 | `scripts/b34.py` | code → entier → bits, pour explorer |
 | `scripts/evaluer.py` | mesure la précision (leave-one-out) |
 | `scripts/singles.py`, `optiques-axion.py` | outils d'analyse de la recherche |
