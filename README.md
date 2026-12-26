@@ -1,74 +1,72 @@
 # mw4-build-codes
 
-Rétro-ingénierie des codes de build d'armurerie de Modern Warfare 4 (Warzone), ex. `A04-2TKF8-253WD-11`.
-Objectif: à partir d'un code, retrouver l'arme et ses accessoires sans passer par une liste.
-Origine: bot Discord `/loadout` du site YanFPS_ (repo `yanfps`).
+Décodeur des **codes de build d'armurerie de Modern Warfare 4 (Warzone)**, du genre `A04-2TKF8-253WD-11`: à partir du code, on retrouve l'arme et ses accessoires. Le format n'est pas documenté par l'éditeur, il a été reconstitué par rétro-ingénierie à partir de ~175 builds publics.
 
-**Statut (2026-12-26): décodage complet NON résolu.** Seule l'optique de l'Axion est décodée.
-Le site utilise donc: en-tête → arme, liste des codes connus, et mémoire des codes saisis (voir `yanfps/src/lib/builds.ts`).
+*English: reverse-engineered decoder for Modern Warfare 4 / Warzone gunsmith build codes. Python 3, no dependencies. About 73 % of attachments are decoded correctly, 25 % are reported as unknown, 0.2 % are wrong. It never guesses.*
 
-## Ce qui est établi
-- `EN-TÊTE-xxxxx-xxxxx-…`: l'en-tête désigne l'arme (A04 Axion, S01 CSG-35, S04 WZ.55 Striga). Il est stable entre builds.
-- Le reste est un entier en base 34, alphabet `123456789ABCDEFGHIJKLMNPQRSTUVWXYZ` (pas de O, `1` = 0). Tirets: groupes de 5 depuis la gauche.
-- Entier = `B × 34²` (+ un petit reste presque toujours 0, vu `71`/`51` sur ~6 codes sur 162). `B` est un entier à champs de bits.
-- Optique de l'Axion: champ = bits 42-46 (`B >> 42`), valeur = rang dans le menu du jeu (2 à 26, voir `scripts/optiques-axion.py`). Pas constant de 2^42 entre deux optiques consécutives du menu. Vérifié sur 23 codes + 2 builds complets.
-- Codes dépendants de l'arme: deux armes peuvent partager la même charge utile.
+## Essayer
 
-## Ce qui ne colle pas (pourquoi le décodage s'arrête là)
-Axion, un seul accessoire équipé à la fois (`data/axion-singles-verifies.json`, `python3 scripts/singles.py`):
+```bash
+python3 scripts/decoder.py A05-3KBRP-XM6IH-5Y11
+```
+```json
+{ "arme": "m4",
+  "accessoires": { "canon": "16 Highmark Barrel", "chargeur": "45 Round Mag", "bouche": "FSS IS300", "munitions": "5.56 NATO High Velocity" },
+  "inconnus": [ { "emplacement": "optique", "valeur": 25 } ],
+  "source": "décodé" }
+```
+Python 3.10+, aucune dépendance. `inconnus` liste les emplacements dont la valeur n'a jamais été vue pour cette arme: le décodeur les signale au lieu de les inventer.
 
-| Emplacement | Accessoire (rang menu) | valeur @ bit |
+## Comment un code est construit
+
+`EN-TÊTE-<entier en base 34>`
+- **En-tête**: identifie l'arme (`A04` Axion, `S01` CSG-35, `S04` Striga, `A05` M4, etc.).
+- **Corps**: un entier en base 34, alphabet `123456789ABCDEFGHIJKLMNPQRSTUVWXYZ` (pas de `O`, `1` = 0). Les tirets groupent par 5, et les `1` de fin sont du remplissage. Le corps vaut `B × 34²` plus un petit reste, `B` étant un entier à champs de bits.
+- **Champs**, identiques pour toutes les armes (bit de départ / largeur):
+
+| Emplacement | Bits | Emplacement | Bits |
+|---|---|---|---|
+| apex | 0 / 3 | bouche | 21 / 6 |
+| canon | 3 / 4 | poignée | 27 / 4 |
+| crosse | 7 / 4 | sous-canon | 31 / 6 |
+| chargeur | 11 / 4 | laser | 37 / 5 |
+| garde | 15 / 2 | optique | 42 / 7 |
+| appui-joue | 17 / 4 | munitions | 55 / 6 |
+
+- **La valeur d'un champ est un index interne propre à chaque arme**, pas le rang dans le menu du jeu: le même accessoire a des valeurs différentes selon l'arme. Il faut donc une table `valeur → nom` par arme et par emplacement, apprise des builds connus (`data/tables-par-arme.json`, régénérable avec `python3 scripts/decoder.py --tables`).
+
+## Précision (mesurée)
+
+`python3 scripts/evaluer.py` retire chaque build à tour de rôle et le relit avec les autres:
+
+| Résultat | Accessoires | Part |
 |---|---|---|
-| bouche | ZLR Reverb90 (1) / FSS IS300 (6) / TZL-110 V1 (8) | 1 @21 / 1 @23 / 1 @24 |
-| chargeur | 20 (1) / 40 (2) / drum 100 (3) | 3 @11 / 1 @12 / 1 @13 |
-| poignée | Matuzek Lockgrip (3) | 1 @29 |
-| crosse | Cronen Blackstone-6P (4) | 5 @7 |
-| laser | FJX EVR7 (7) | 9 @37 |
-| munitions | .300 BLK Overpressured (4) | 3 @56 |
-| sous-canon | TV Judicator (8) | 5 @49 |
+| justes | 641 | 73 % |
+| inconnus (valeur jamais vue pour cette arme) | 217 | 25 % |
+| faux | 2 | 0,2 % |
+| champ vide malgré un accessoire listé | 16 | 2 % |
 
-- La valeur n'est pas le rang du menu (bouche 1, 4, 8 pour les rangs 1, 6, 8; chargeur 3, 2, 4 pour 1, 2, 3).
-- Les positions des champs dans un build complet (sous-canon vers le bit 31, chargeur vers 4-5) ne sont pas celles des codes à un seul accessoire.
-- Un build complet n'est donc pas la somme des codes individuels: soit la disposition dépend des autres emplacements (flux de bits à longueur variable, étiquettes d'emplacement), soit les bits sont permutés ou brouillés.
+Plus on ajoute de builds connus, plus la part d'inconnus baisse. **100 % est impossible sans les tables internes du jeu.**
 
-## Hypothèses à tester
-1. Flux de bits où chaque accessoire présent est écrit avec une étiquette d'emplacement (la position dépend de ce qui précède).
-2. Permutation fixe des bits (P-box) par arme.
-3. Valeurs internes par accessoire (ID interne du jeu) et non rang du menu: à confirmer avec l'`ID - 034` affiché sous le titre dans l'armurerie.
+## Limites connues
+- Un champ en base 34 sous le bit 0 (reste non nul, vu sur JAK 12, KG-7, Oris, Warlord): non décodé.
+- Emplacements rares (détente, culasse, barillet) et bits 49/51 (lance-grenades): position incertaine.
+- Un build réel peut être plus récent que les données: une nouvelle arme (en-tête inconnu) ou un nouvel accessoire sera signalé, pas deviné.
 
-## Données nécessaires pour avancer
-- Pour une arme: build vide, puis chaque accessoire seul (un code par accessoire), puis des paires d'accessoires (deux emplacements) pour mesurer l'interaction. Les paires sont ce qui manque.
-- Ordre exact des menus du jeu par emplacement (déjà dans `data/armes-ordre-du-jeu.json` pour Axion, CSG-35 et Striga).
-- Codes complets: `data/builds-codmunity-et-verifies.json` (174 codes avec accessoires, voir `NOTICE-donnees.md` pour les sources et licences).
+## Contenu
+| Chemin | Rôle |
+|---|---|
+| `scripts/decoder.py` | décode un code (ou régénère les tables) |
+| `scripts/b34.py` | code → entier → bits, pour explorer |
+| `scripts/evaluer.py` | mesure la précision (leave-one-out) |
+| `scripts/singles.py`, `optiques-axion.py` | outils d'analyse de la recherche |
+| `data/builds-codmunity-et-verifies.json` | 174 builds connus: `{code: {a: arme, s: {emplacement: accessoire}}}` |
+| `data/tables-par-arme.json` | tables `valeur → accessoire` apprises |
+| `data/armes-ordre-du-jeu.json`, `axion-singles-verifies.json` | ordre des menus, accessoires seuls (Axion) |
+| `docs/journal-de-recherche.md` | historique de la recherche et pistes abandonnées |
 
-## Usage
-```
-python3 scripts/b34.py A04-2TKF8-253WD-11
-python3 scripts/singles.py
-python3 scripts/optiques-axion.py A04-2TKGL-B4VQ5-11
-```
-Notes de travail d'origine: `docs/notes-initiales.md`.
+## Contribuer
+Le moyen le plus utile: **ajouter des codes** avec leurs accessoires dans `data/builds-codmunity-et-verifies.json`, puis lancer `python3 scripts/decoder.py --tables` et `python3 scripts/evaluer.py`. Les codes à un seul accessoire (un par emplacement et par arme) sont les plus précieux.
 
-## État final (2026-12-26)
-**Résolu**
-- Format: `ENTETE-<entier base 34>`; l'en-tête identifie l'arme (A04 Axion, S01 CSG-35, S04 Striga, etc.). Alphabet `123456789ABCDEFGHIJKLMNPQRSTUVWXYZ` (`1` = 0). Les `1` finaux sont du remplissage.
-- Disposition des champs de bits **commune à toutes les armes** (bit de départ, largeur):
-  apex 0/3, canon 3/4, crosse 7/4, chargeur 11/4, garde 15/2, appui-joue 17/4, bouche 21/6, poignée 27/4, sous-canon 31/6, laser 37/5, optique 42/7, munitions 55/6.
-  Aucun bit non expliqué sauf 49 et 51 (lance-grenades, 1 code chacun).
-- La valeur d'un champ est un **index interne propre à chaque arme**, pas le rang du menu. Deux armes donnent des valeurs différentes au même nom d'accessoire.
-  Il faut donc une table `valeur -> nom` par arme et par emplacement. Elle s'apprend des builds connus.
-
-**Mesures** (`scripts/evaluer.py`, un build retiré à la fois): 876 accessoires, 641 justes (73 %), 217 inconnus (valeur jamais vue pour cette arme, 25 %), 2 faux (0,2 %), 16 champs vides malgré un accessoire listé.
-
-**Pas résolu**
-- Un champ de **base 34 sous le bit 0**: certains codes ont un reste non nul (`entier % 1156 = 34*d`). Observé sur JAK 12, KG-7, Oris, Warlord. d=4 ou 6 (Mire-50 Tac Grip = 6 sur deux armes, FSS Tac90 = 4). Probablement sous-canon ou culasse selon l'arme. Non décodé (8 codes sur 174).
-- Emplacements rares (détente, culasse, barillet) sans position sûre.
-- 100 % impossible sans les tables internes du jeu: chaque valeur inconnue ne peut venir que d'un build où elle apparaît. Le décodeur laisse donc ces emplacements vides (⚠) et ne devine jamais.
-
-## Sources épuisées
-CODMunity (~200 codes MW4 sur /mw4, /tier-list, /mw4-dmz, pages d'armes), wzstats.gg (aucun code affiché), IGN (liste armes/Apex, sans codes), recherche web (rien pour MW4). Pour combler: codes à un seul accessoire par arme (un par emplacement), et l'apprentissage automatique du bot (`loadout/builds-appris.json`).
-
-## Usage
-- `python3 scripts/evaluer.py` valide le décodeur.
-- `python3 scripts/b34.py CODE` décompose un code.
-- Implémentation de production: `yanfps/src/lib/builds.ts` (`decoder`, `CHAMPS`).
+## Données et licences
+Les builds viennent de pages publiques de CODMunity et de builds vérifiés à la main, voir `NOTICE-donnees.md` pour les sources et les conditions. Projet de fans, non affilié à Activision. Les noms d'armes et d'accessoires appartiennent à leurs propriétaires.
