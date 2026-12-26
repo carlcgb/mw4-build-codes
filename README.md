@@ -48,3 +48,17 @@ python3 scripts/singles.py
 python3 scripts/optiques-axion.py A04-2TKGL-B4VQ5-11
 ```
 Notes de travail d'origine: `docs/notes-initiales.md`.
+
+## Mise à jour 2026-12-26 (soir): la disposition des champs est COMMUNE à toutes les armes
+Test sur les 174 codes: avec les positions ci-dessous, 227 accessoires vus plusieurs fois sur 232 donnent toujours la même valeur pour une même arme.
+Ce qui trompait avant: la valeur d'un champ n'est pas le rang du menu, c'est un **index interne propre à chaque arme** (les optiques semblaient suivre le menu par coïncidence). Le même nom d'accessoire a des valeurs différentes d'une arme à l'autre.
+
+Champs (bit de départ, largeur): apex 0/3, canon 3/4, crosse 7/4, chargeur 11/3, bouche 21/4, poignée 29/2, sous-canon 31/4, laser 37/4, optique 42/5, munitions 55/5.
+Autres bits vus mais pas élucidés: 15-17, 27-28 (très fréquents: 43 et 70 codes sur 174), 49 et 51 (lance-grenades?). Emplacements rares (appui-joue, culasse, détente, barillet, garde) non placés avec certitude.
+
+Décodeur appris (voir `yanfps/src/lib/builds.ts`): en-tête → arme, champs → valeur, table valeur → nom apprise des builds connus de cette arme.
+Validation en laissant un build de côté: 863 accessoires, 74 % justes, 24 % inconnus (jamais vus), 1,6 % faux.
+Sur 36 codes CODMunity inédits: 33 lus avec plausibilité.
+
+## Pour atteindre 100 %
+Remplir les tables: une valeur par accessoire et par arme. Sources: plus de builds CODMunity par arme (chaque build donne jusqu'à 5-6 valeurs), codes à un seul accessoire pour les armes de Yan, retour des codes saisis par Yan (appris automatiquement par le bot).
