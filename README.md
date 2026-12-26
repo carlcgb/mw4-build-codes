@@ -1,5 +1,7 @@
 # mw4-build-codes
 
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE) ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+
 Décodeur des **codes de build d'armurerie de Modern Warfare 4 (Warzone)**, du genre `A04-2TKF8-253WD-11`: à partir du code, on retrouve l'arme et ses accessoires. Le format n'est pas documenté par l'éditeur, il a été reconstitué par rétro-ingénierie à partir de ~175 builds publics.
 
 *English: reverse-engineered decoder for Modern Warfare 4 / Warzone gunsmith build codes. Python 3, no dependencies. About 73 % of attachments are decoded correctly, 25 % are reported as unknown, 0.2 % are wrong. It never guesses.*
