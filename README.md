@@ -69,4 +69,6 @@ Plus on ajoute de builds connus, plus la part d'inconnus baisse. **100 % est imp
 Le moyen le plus utile: **ajouter des codes** avec leurs accessoires dans `data/builds-codmunity-et-verifies.json`, puis lancer `python3 scripts/decoder.py --tables` et `python3 scripts/evaluer.py`. Les codes à un seul accessoire (un par emplacement et par arme) sont les plus précieux.
 
 ## Données et licences
+Le **code** est sous licence MIT (voir `LICENSE`). Les **données** (`data/`) viennent de sources tierces et ne sont pas couvertes par cette licence.
+
 Les builds viennent de pages publiques de CODMunity et de builds vérifiés à la main, voir `NOTICE-donnees.md` pour les sources et les conditions. Projet de fans, non affilié à Activision. Les noms d'armes et d'accessoires appartiennent à leurs propriétaires.
