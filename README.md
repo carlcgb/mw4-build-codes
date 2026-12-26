@@ -49,16 +49,26 @@ python3 scripts/optiques-axion.py A04-2TKGL-B4VQ5-11
 ```
 Notes de travail d'origine: `docs/notes-initiales.md`.
 
-## Mise à jour 2026-12-26 (soir): la disposition des champs est COMMUNE à toutes les armes
-Test sur les 174 codes: avec les positions ci-dessous, 227 accessoires vus plusieurs fois sur 232 donnent toujours la même valeur pour une même arme.
-Ce qui trompait avant: la valeur d'un champ n'est pas le rang du menu, c'est un **index interne propre à chaque arme** (les optiques semblaient suivre le menu par coïncidence). Le même nom d'accessoire a des valeurs différentes d'une arme à l'autre.
+## État final (2026-12-26)
+**Résolu**
+- Format: `ENTETE-<entier base 34>`; l'en-tête identifie l'arme (A04 Axion, S01 CSG-35, S04 Striga, etc.). Alphabet `123456789ABCDEFGHIJKLMNPQRSTUVWXYZ` (`1` = 0). Les `1` finaux sont du remplissage.
+- Disposition des champs de bits **commune à toutes les armes** (bit de départ, largeur):
+  apex 0/3, canon 3/4, crosse 7/4, chargeur 11/4, garde 15/2, appui-joue 17/4, bouche 21/6, poignée 27/4, sous-canon 31/6, laser 37/5, optique 42/7, munitions 55/6.
+  Aucun bit non expliqué sauf 49 et 51 (lance-grenades, 1 code chacun).
+- La valeur d'un champ est un **index interne propre à chaque arme**, pas le rang du menu. Deux armes donnent des valeurs différentes au même nom d'accessoire.
+  Il faut donc une table `valeur -> nom` par arme et par emplacement. Elle s'apprend des builds connus.
 
-Champs (bit de départ, largeur): apex 0/3, canon 3/4, crosse 7/4, chargeur 11/3, bouche 21/4, poignée 29/2, sous-canon 31/4, laser 37/4, optique 42/5, munitions 55/5.
-Autres bits vus mais pas élucidés: 15-17, 27-28 (très fréquents: 43 et 70 codes sur 174), 49 et 51 (lance-grenades?). Emplacements rares (appui-joue, culasse, détente, barillet, garde) non placés avec certitude.
+**Mesures** (`scripts/evaluer.py`, un build retiré à la fois): 876 accessoires, 641 justes (73 %), 217 inconnus (valeur jamais vue pour cette arme, 25 %), 2 faux (0,2 %), 16 champs vides malgré un accessoire listé.
 
-Décodeur appris (voir `yanfps/src/lib/builds.ts`): en-tête → arme, champs → valeur, table valeur → nom apprise des builds connus de cette arme.
-Validation en laissant un build de côté: 863 accessoires, 74 % justes, 24 % inconnus (jamais vus), 1,6 % faux.
-Sur 36 codes CODMunity inédits: 33 lus avec plausibilité.
+**Pas résolu**
+- Un champ de **base 34 sous le bit 0**: certains codes ont un reste non nul (`entier % 1156 = 34*d`). Observé sur JAK 12, KG-7, Oris, Warlord. d=4 ou 6 (Mire-50 Tac Grip = 6 sur deux armes, FSS Tac90 = 4). Probablement sous-canon ou culasse selon l'arme. Non décodé (8 codes sur 174).
+- Emplacements rares (détente, culasse, barillet) sans position sûre.
+- 100 % impossible sans les tables internes du jeu: chaque valeur inconnue ne peut venir que d'un build où elle apparaît. Le décodeur laisse donc ces emplacements vides (⚠) et ne devine jamais.
 
-## Pour atteindre 100 %
-Remplir les tables: une valeur par accessoire et par arme. Sources: plus de builds CODMunity par arme (chaque build donne jusqu'à 5-6 valeurs), codes à un seul accessoire pour les armes de Yan, retour des codes saisis par Yan (appris automatiquement par le bot).
+## Sources épuisées
+CODMunity (~200 codes MW4 sur /mw4, /tier-list, /mw4-dmz, pages d'armes), wzstats.gg (aucun code affiché), IGN (liste armes/Apex, sans codes), recherche web (rien pour MW4). Pour combler: codes à un seul accessoire par arme (un par emplacement), et l'apprentissage automatique du bot (`loadout/builds-appris.json`).
+
+## Usage
+- `python3 scripts/evaluer.py` valide le décodeur.
+- `python3 scripts/b34.py CODE` décompose un code.
+- Implémentation de production: `yanfps/src/lib/builds.ts` (`decoder`, `CHAMPS`).
